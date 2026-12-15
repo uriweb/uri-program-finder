@@ -187,23 +187,6 @@
 		result.setAttribute( 'href', data.link );
 		result.setAttribute( 'data-id', data.id );
 
-		// Do little badges first
-		for ( i = 0; i < data.program_types.length; i++ ) {
-			switch ( data.program_types[ i ].slug ) {
-				case 'accelerated':
-					badge = [ 'acc', 'Bachelor&apos;s to master&apos;s option' ];
-					break;
-				case 'online':
-					badge = [ 'online', 'Fully online program' ];
-					break;
-				default:
-					badge = [];
-			}
-			if ( badge.length ) {
-				badgeHtml += '<li class="icon ' + badge[ 0 ] + '" title="' + badge[ 1 ] + '">' + badge[ 1 ] + '</li>';
-			}
-		}
-
 		for ( i = 0; i < data.program_types.length; i++ ) {
 			switch ( data.program_types[ i ].slug ) {
 				case 'bachelors':
@@ -235,9 +218,25 @@
 			}
 		}
 
-		html = '<div class="cl-card-container media">' + data.image + '<ul class="badges">' + badgeHtml + '</ul></div>';
-		html += '<div class="cl-card-container text"><div class="cl-card-text"><h3>' + data.title + '</h3></div></div>';
-		html += '<div class="cl-card-container button">Explore</div>';
+		// Do little badges 2nd
+		for ( i = 0; i < data.program_types.length; i++ ) {
+			switch ( data.program_types[ i ].slug ) {
+				case 'accelerated':
+					badge = [ 'acc', 'Accelerated' ];
+					break;
+				case 'online':
+					badge = [ 'online', 'Fully online' ];
+					break;
+				default:
+					badge = [];
+			}
+			if ( badge.length ) {
+				badgeHtml += '<li class="icon ' + badge[ 0 ] + '" title="' + badge[ 1 ] + '">' + badge[ 1 ] + '</li>';
+			}
+		}
+
+		html = '<div class="cl-card-container media"></div>';
+		html += '<div class="cl-card-container text"><div class="cl-card-text"><ul class="badges">' + badgeHtml + '</ul><hr><h3>' + data.title + '</h3></div></div>';
 
 		result.innerHTML = html;
 
