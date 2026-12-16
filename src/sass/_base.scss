@@ -234,9 +234,11 @@
 
 
             li {
-                padding: 10px 25px;
-                border-radius: 20px;
-                background-color: #c0ddf28d;
+                //padding: 10px 15px;
+                //border-radius: 20px;
+                border-left: 5px solid;
+                padding-left: 8px;
+
                 /*
               display: block;
               height: 20px;
@@ -255,6 +257,35 @@
             
               }
                 */
+
+                &.ba {
+                    //background-color: #c0ddf28d;
+                    border-left-color: #c0ddf28d;
+                }
+
+                &.cert {
+                    //background-color: #e5c0f2de;
+                    border-left-color: #e5c0f2de;
+                }
+
+                &.min {
+                    //background-color: #c0f2e7;
+                    border-left-color: #c0f2e7;
+                }
+
+                &.phd {
+                    //background-color: #f2cec0;
+                    border-left-color: #f2cec0;
+                }
+                &.ma {
+                    //background-color:#c0c4f2;
+                    border-left-color: #c0c4f2;
+                }
+                &.pro {
+                    //background-color:#f2c0c0;
+                    border-left-color: #f2c0c0;
+                    
+                }
 
                 &.icon {
                     /*
@@ -277,7 +308,8 @@
 
                     &.acc {
                         //background-image: url( '../i/accelerated.png' );
-                        background-color: #daf5d0;
+                        //background-color: #daf5d0;
+                        border-left-color: #daf5d0;
 
                         &::after {
                             content: "";
@@ -294,7 +326,8 @@
 
                     &.online {
                         //background-image: url( '../i/online.png' );
-                        background-color: #fefada;
+                        //background-color: #fefada;
+                        border-left-color: #fefada;
 
                         &::after {
                             font-family: "dashicons";
