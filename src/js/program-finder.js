@@ -208,7 +208,7 @@
 					badge = [ 'pro', 'Professional' ];
 					break;
 				case 'minor':
-					badge = [ 'min', 'Minor' ];
+					badge = [ 'min', 'Interdisciplinary Minor' ];
 					break;
 				default:
 					badge = [];
@@ -236,7 +236,7 @@
 		}
 
 		html = '<div class="cl-card-container media"></div>';
-		html += '<div class="cl-card-container text"><div class="cl-card-text"><ul class="badges">' + badgeHtml + '</ul><hr><h3>' + data.title + '</h3></div></div>';
+		html += '<div class="cl-card-container text"><div class="cl-card-text"><h3>' + data.title + '</h3><hr><ul class="badges">' + badgeHtml + '</ul><p>' + data.college + '</p></div></div>';
 
 		result.innerHTML = html;
 
