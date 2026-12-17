@@ -62,6 +62,33 @@ function uri_program_finder_get_post_categories( $id ) {
 
 }
 
+
+/**
+ * Get the college name of a given post
+ * 
+ * @param int $id is the post id
+ * @param string|null The name of the college or null if none
+ * 
+ */
+function uri_program_finder_get_college($id) {
+
+$college_term = get_term_by( 'slug', 'college', 'category' );
+	if ( ! $college_term ) {
+		return null;
+	}
+
+	$categories = get_the_category( $id );
+
+	foreach ( $categories as $cat ) {
+		if ( (int) $cat->parent === (int) $college_term->term_id ) {
+			return $cat->name;
+		}
+	}
+
+	return null;
+
+}
+
 /**
  * Get children categories of a given category
  *
