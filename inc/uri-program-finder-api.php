@@ -24,6 +24,7 @@ function uri_program_finder_api_callback( $data ) {
 	$program_type = uri_program_sanitize_ids( $data['program-type'] );
 	$interest_area = uri_program_sanitize_ids( $data['interest-area'] );
 	$location = uri_program_sanitize_ids( $data['location'] );
+	
 
 	$args = array(
 		'post_type' => 'program',
@@ -91,7 +92,8 @@ function uri_program_finder_api_callback( $data ) {
 				'title' => get_the_title(),
 				'excerpt' => get_the_excerpt(),
 				'link' => get_permalink(),
-				'program_types' => uri_program_finder_get_post_categories( get_the_ID() ),
+				'program_types' => uri_program_finder_get_post_categories( $id ),
+				'college' => uri_program_finder_get_college( $id ),
 				'image' => get_the_post_thumbnail(), // accepts image size as argument
 			);
 		}
