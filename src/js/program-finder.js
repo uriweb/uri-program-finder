@@ -236,7 +236,14 @@
 		}
 
 		html = '<div class="cl-card-container media"></div>';
-		html += '<div class="cl-card-container text"><div class="cl-card-text"><h3>' + data.title + '</h3><hr><ul class="badges">' + badgeHtml + '</ul><p>' + data.college + '</p></div></div>';
+		html += '<div class="cl-card-container text"><div class="cl-card-text"><h3>' + data.title + '</h3><hr><ul class="badges">' + badgeHtml + '</ul>';
+
+		// Check if there is a college name before displaying it
+		if ( data.college ) {
+			html += '<p>' + data.college + '</p>';
+		}
+		html += '</div></div>';
+		html += '</div></div>';
 
 		result.innerHTML = html;
 
