@@ -245,7 +245,7 @@
 
 		// Check if there's an excerpt and then display it
 		if ( data.excerpt ) {
-			html += '<p>' + data.excerpt + '</p>'
+			html += '<p>' + data.excerpt + '</p>';
 		}
 		html += '</div></div>';
 		html += '</div></div>';
