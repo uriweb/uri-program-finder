@@ -238,9 +238,14 @@
 		html = '<div class="cl-card-container media"></div>';
 		html += '<div class="cl-card-container text"><div class="cl-card-text"><h3>' + data.title + '</h3><hr><ul class="badges">' + badgeHtml + '</ul>';
 
-		// Check if there is a college name before displaying it
+		// Check if there's a college name and then display it
 		if ( data.college ) {
 			html += '<p>' + data.college + '</p>';
+		}
+
+		// Check if there's an excerpt and then display it
+		if ( data.excerpt ) {
+			html += '<p>' + data.excerpt + '</p>'
 		}
 		html += '</div></div>';
 		html += '</div></div>';
