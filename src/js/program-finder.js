@@ -222,7 +222,7 @@
 		for ( i = 0; i < data.program_types.length; i++ ) {
 			switch ( data.program_types[ i ].slug ) {
 				case 'accelerated':
-					badge = [ 'acc', 'Accelerated' ];
+					badge = [ 'acc', 'Bachelor\'s to Master\'s (5 years)' ];
 					break;
 				case 'online':
 					badge = [ 'online', 'Fully online' ];
