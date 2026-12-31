@@ -1,0 +1,83 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Program Finder history test</title>
+<!-- After npm ci, serve the repository root over HTTP and open this page in a new tab. -->
+<div id="program-finder">
+	<form class="has-js">
+		<input name="s">
+		<select name="program-type" multiple>
+			<option value="">All</option>
+			<option value="1">Bachelor</option>
+			<option value="2">Master</option>
+		</select>
+		<select name="location" multiple><option value="">All</option></select>
+		<button type="button" id="js-form-reset">Clear</button>
+	</form>
+</div>
+<p id="result">Running…</p>
+<script src="../../node_modules/tom-select/dist/js/tom-select.complete.min.js"></script>
+<script>
+	const URIProgramFinder = { base: location.origin };
+	let request;
+
+	// Capture the request that would be sent to WordPress.
+	window.XMLHttpRequest = class {
+		open( method, url ) {
+			request = new URL( url ).searchParams;
+		}
+		send() {
+			this.readyState = XMLHttpRequest.DONE;
+			this.status = 200;
+			this.responseText = '[]';
+			this.onreadystatechange();
+		}
+	};
+	XMLHttpRequest.DONE = 4;
+	history.replaceState( null, '', location.pathname );
+</script>
+<script src="../js/program-finder.js"></script>
+<script>
+	function navigate( direction ) {
+		return new Promise( function( resolve ) {
+			window.addEventListener( 'popstate', function() {
+				setTimeout( resolve, 0 );
+			}, { once: true } );
+			history.go( direction );
+		} );
+	}
+
+	window.addEventListener( 'load', async function() {
+		const result = document.getElementById( 'result' );
+		const type = document.querySelector( 'select' ).tomSelectInstance;
+		const start = history.length;
+
+		function check( expected ) {
+			if ( type.getValue().join( ',' ) !== expected ||
+				( request.get( 'program-type' ) || '' ) !== expected ) {
+				throw new Error( 'Expected selection and request to match "' + expected + '"' );
+			}
+		}
+
+		try {
+			type.setValue( [ '1', '2' ] );
+			check( '1,2' );
+			document.getElementById( 'js-form-reset' ).click();
+			if ( type.getValue().length || request.get( 'program-type' ) !== 'any' ) {
+				throw new Error( 'Expected Clear to reset the selection and request' );
+			}
+			if ( history.length !== start + 2 ) {
+				throw new Error( 'Expected one history entry per action' );
+			}
+			await navigate( -1 );
+			check( '1,2' );
+			await navigate( -1 );
+			check( '' );
+			await navigate( 1 );
+			check( '1,2' );
+			result.textContent = 'Passed';
+		} catch ( error ) {
+			result.textContent = error.message;
+			throw error;
+		}
+	} );
+</script>

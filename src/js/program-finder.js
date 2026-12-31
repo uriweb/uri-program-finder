@@ -14,11 +14,6 @@
 	function initFinder() {
 		const el = document.getElementById( 'program-finder' );
 		convertForm( el );
-
-		// Load up the programs.
-		if ( getQueryString().terms === null ) {
-			updateQueryString( 'terms', '' );
-		}
 	}
 
 	/**
@@ -79,6 +74,23 @@
 		}
 
 		initTomSelect( form, selects );
+
+		window.addEventListener( 'popstate', function() {
+			window.clearTimeout( searchTimer );
+			// Let the browser finish restoring form fields before updating Tom Select.
+			window.setTimeout( function() {
+				const query = new URLSearchParams( window.location.search );
+				if ( textSearch ) {
+					textSearch.value = query.get( 'terms' ) || '';
+				}
+				selects.forEach( function( select ) {
+					const value = query.get( select.name );
+					const ids = value && value !== 'all' && value !== 'any' ? value.split( ',' ) : [];
+					select.tomSelectInstance.setValue( ids, true );
+				} );
+				loadPrograms();
+			}, 0 );
+		} );
 
 		form.querySelector( '#js-form-reset' ).addEventListener(
 			'click',
@@ -250,12 +262,7 @@
 	 * @param {Object} form
 	 */
 	function changeListener( form ) {
-		let x;
-
-		const selected = getSelectedCategoryIds( form );
-		for ( x in selected ) {
-			updateQueryString( x, selected[ x ] );
-		}
+		updateQueryString( getSelectedCategoryIds( form ) );
 		loadPrograms();
 	}
 
@@ -273,7 +280,7 @@
 		if ( ( doc.activeElement !== input && blurs > 1 ) || '' !== input.value ) {
 			searchTimer = window.setTimeout(
 				function() {
-					updateQueryString( 'terms', input.value );
+					updateQueryString( { terms: input.value } );
 					loadPrograms();
 				},
 				300
@@ -291,8 +298,9 @@
 	function resetForm( form, input, selects ) {
 		let i;
 
+		window.clearTimeout( searchTimer );
 		input.value = '';
-		updateQueryString( 'terms', input.value );
+		const query = { terms: '' };
 
 		for ( i = 0; i < selects.length; i++ ) {
 			const ts = selects[ i ].tomSelectInstance;
@@ -301,33 +309,29 @@
 			} else {
 				selects[ i ].selectedIndex = -1;
 			}
-			updateQueryString( selects[ i ].name, 'any' );
+			query[ selects[ i ].name ] = 'any';
 		}
 
+		updateQueryString( query );
 		loadPrograms();
 	}
 
 	/**
-	 * Update the browser URL, and add the selection to the browser's history
+	 * Add one history entry per action, even when several filters change.
 	 *
-	 * @param {string} key
-	 * @param {string} value
+	 * @param {Object} values Updated search terms or category selections.
 	 */
-	function updateQueryString( key, value ) {
-		let newURL;
+	function updateQueryString( values ) {
+		const url = new URL( window.location.href );
+		Object.keys( values ).forEach( function( key ) {
+			const value = String( values[ key ] );
+			if ( ( url.searchParams.get( key ) || '' ) !== value ) {
+				url.searchParams.set( key, value );
+			}
+		} );
 
-		const url = window.location.toString();
-		const regex = new RegExp( '([?&])' + key + '=.*?(&|$)', 'i' );
-		const separator = url.indexOf( '?' ) !== -1 ? '&' : '?';
-
-		if ( url.match( regex ) ) {
-			newURL = url.replace( regex, '$1' + key + '=' + value + '$2' );
-		} else {
-			newURL = url + separator + key + '=' + value;
-		}
-
-		if ( history.pushState ) {
-			window.history.pushState( { path: newURL }, '', newURL );
+		if ( history.pushState && url.href !== window.location.href ) {
+			window.history.pushState( { path: url.href }, '', url.href );
 		}
 	}
 
@@ -367,47 +371,16 @@
 	}
 
 	/**
-	 * Parses the current query string and returns it as an object
-	 *
-	 * @return {Object} obj
-	 */
-	function getQueryString() {
-		let obj, p;
-
-		obj = {};
-
-		const qs = location.search.substring( 1 );
-
-		if ( '' !== qs ) {
-			obj = qs.split( '&' ).reduce(
-				function( prev, curr ) {
-					p = curr.split( '=' );
-					prev[ decodeURIComponent( p[ 0 ] ) ] = decodeURIComponent( p[ 1 ] );
-					return prev;
-				},
-				{}
-			);
-		}
-		return obj;
-	}
-	/**
 	 * Load programs from the REST API
 	 */
 	function loadPrograms() {
-		let url, s, x;
-
-		const queryString = getQueryString();
-
-		url = URIProgramFinder.base + '/wp-json/uri-programs/v1/category';
-
-		for ( x in queryString ) {
-			s = url.indexOf( '?' ) !== -1 ? '&' : '?';
-			url += s + x + '=' + queryString[ x ];
+		const query = new URLSearchParams( window.location.search );
+		if ( query.get( 'terms' ) ) {
+			query.set( 's', query.get( 'terms' ) );
 		}
 
-		if ( queryString.terms ) {
-			url += '&s=' + queryString.terms;
-		}
+		const params = query.toString();
+		const url = URIProgramFinder.base + '/wp-json/uri-programs/v1/category' + ( params ? '?' + params : '' );
 
 		if ( url !== lasturl ) {
 			showLoader();
